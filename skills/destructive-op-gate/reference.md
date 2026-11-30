@@ -171,7 +171,7 @@ in `SKILL.md` is what actually does the work.
 ## Related skills
 
 `prisma-safety-review` reviews schema, migration, and query *source* at code-review time —
-it flags a transaction-less bulk write in a file; this gate stops the run. `evidence-gate`
-gates lifecycle claims ("tests pass", "merge-ready") with hash-bound receipts and has
-nothing to say about side effects on live data. `capture-lesson` is where a near miss goes
+it flags a transaction-less bulk write in a file; this gate stops the run. `lean-sdd`'s
+finish gate covers lifecycle claims ("tests pass", "merge-ready") and has nothing to say
+about side effects on live data. `capture-lesson` is where a near miss goes
 after the record is written.

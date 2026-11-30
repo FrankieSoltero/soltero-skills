@@ -39,7 +39,7 @@ error signal trustworthy) or an **honest escalation** — never the mask.
    hypothesis. One variable. Didn't confirm? New hypothesis — don't stack
    fixes.
 4. **Fix at the source, test-first.** Failing test reproducing the bug
-   (lean-tdd), then the fix, then verify (lean-verification): the
+   (lean-tdd), then the fix, then verify with a fresh run: the
    reproducing case passes, nothing else broke.
 
 ## The Three-Fix Breaker

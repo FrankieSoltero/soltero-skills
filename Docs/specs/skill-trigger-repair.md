@@ -1,5 +1,7 @@
 # Skill Spec — skill-trigger-repair
 
+> Folded into `skill-patcher` (`references/trigger-repair.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 - **Problem:** The nightly `dev-debrief` reliably *detects* skills that should have fired
   and didn't, and is deliberately recommendations-only ("it never edits skills, ledgers, or
   CLAUDE.md"). Nothing downstream consumes that finding: `skill-patcher` edits skill *bodies*

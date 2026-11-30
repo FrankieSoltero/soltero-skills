@@ -32,10 +32,17 @@ a file outside your list, STOP and report instead of touching it.
 
 ## Your Job
 
-Standing disciplines: soltero-skills:lean-tdd (failing test first — invoke it
-if it's in your skills list, follow its rules regardless) and
-soltero-skills:lean-verification (no claim in your report without fresh
-evidence from a run in this session).
+Two standing rules, which bind whether or not you load any skill:
+
+- **Failing test first.** No production code without a test you watched
+  fail. Run each new test before implementing and keep the failing output —
+  your report must quote it (see Report). A test that passes on its first
+  run has proven nothing: make it fail before trusting it. Code written
+  before its test is deleted, not stashed. soltero-skills:lean-tdd has the
+  full rules; invoke it if it is in your skills list.
+- **No claim without fresh evidence.** Nothing in your report is stated as
+  passing, fixed or done unless a command you ran in this session, after
+  your last change, shows it.
 
 1. Write tests for the brief's behavior table (every row) and implement until
    they pass — test-first: watch each test fail before implementing; code
@@ -82,8 +89,10 @@ can act on.
 ## Report
 
 Write your full report to [REPORT_FILE]: what you implemented, tests run with
-results (RED/GREEN evidence if TDD was required), files changed, self-review
-findings, concerns. If you are later resumed with review findings: fix, re-run
+results, files changed, self-review findings, concerns. Under a heading
+`RED evidence`, quote for each new test the failing line you saw before
+implementing (test name plus the assertion or error it failed on); a task
+with no new behavior to test (docs, config, a rename) says so there instead. If you are later resumed with review findings: fix, re-run
 the covering tests, APPEND a fix report (what changed, covering tests,
 command, output) to the same file. Every claim in the report carries the
 command and output that proves it — never write the success line before the

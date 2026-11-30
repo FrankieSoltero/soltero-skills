@@ -26,7 +26,7 @@ Core principle: **verify the API, then build to the floor — every time, regard
 - Authoring an MCP **client**, or building Claude Code itself.
 - Python/FastMCP servers (this skill is TypeScript — `@modelcontextprotocol/sdk` v1 or the scoped
   `@modelcontextprotocol/server` v2 family).
-- Designing web UI infra (that's `scaffold-frontend`). This is a backend service.
+- Scaffolding a web front end. This is a backend service.
 
 ## Rule 0 — Verify the SDK API; never author it from memory
 

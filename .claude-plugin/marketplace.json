@@ -10,7 +10,7 @@
       "name": "soltero-skills",
       "source": "./",
       "description": "Skills for scaffolding, security/compliance review, AI-agent engineering, and docs/knowledge capture",
-      "version": "1.0.28",
+      "version": "1.1.0",
       "author": {
         "name": "Francisco Soltero"
       },

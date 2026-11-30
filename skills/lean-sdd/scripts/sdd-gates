@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Report which lean-sdd gates are still open for a plan, from its ledger.
+#
+# A gate is open when its line still says PENDING, when the line is missing
+# altogether (a ledger written by hand, or truncated), or when a task has a
+# BLOCKED line and no later `Task <N>: complete` line. Run it before saying
+# the build is done and before deleting the workspace: the ledger survives
+# compaction, the controller's memory of what it still owes does not.
+#
+# Usage: sdd-gates PLAN_FILE
+# Exit:  0 = every gate recorded, 1 = open gates (listed on stdout),
+#        2 = usage error or no ledger for this plan
+set -euo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: sdd-gates PLAN_FILE" >&2
+  exit 2
+fi
+
+plan=$1
+slug=$(basename "$plan" .md)
+root=$(git rev-parse --show-toplevel)
+ledger="$root/.soltero/lean-sdd/$slug/progress.md"
+[ -f "$ledger" ] || { echo "no ledger for this plan: $ledger" >&2; exit 2; }
+
+open=0
+for gate in 'Setup: isolation' 'Setup: baseline' 'Final: review' 'Final: verified' 'Final: integrated'; do
+  line=$(grep -F -- "$gate — " "$ledger" | tail -n 1 || true)
+  if [ -z "$line" ]; then
+    echo "open: $gate — (no line)"
+    open=$((open + 1))
+  elif [ "$line" = "$gate — PENDING" ]; then
+    echo "open: $line"
+    open=$((open + 1))
+  fi
+done
+
+while IFS= read -r line; do
+  [ -n "$line" ] || continue
+  task=${line%%: BLOCKED*}
+  if ! grep -qF -- "$task: complete" "$ledger"; then
+    echo "open: $line"
+    open=$((open + 1))
+  fi
+done < <(grep -E '^Task [0-9]+: BLOCKED' "$ledger" || true)
+
+echo "$open open"
+[ "$open" -eq 0 ]

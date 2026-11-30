@@ -1,6 +1,6 @@
 ---
 name: lean-sdd
-description: Use when executing an implementation plan with subagents in this session and wall-clock or token cost matters — fresh implementer per task, read-only reviewer running concurrently with the next disjoint task, risk-tiered review depth, a 3-round fix cap, and a compaction-proof ledger. Consumes lean-plans' dependency table; never runs two writers on overlapping files.
+description: Use when executing an implementation plan with subagents in this session and wall-clock or token cost matters — fresh implementer per task, read-only reviewer running concurrently with the next disjoint task, risk-tiered review depth, a 3-round fix cap, and a compaction-proof ledger. Also holds the finish gate for any completed work — fresh verification evidence before a done/fixed/passing claim ("is it done?", "is it fixed?"), then the integration menu (merge, PR, keep). Never runs two writers on overlapping files.
 ---
 
 # Lean SDD
@@ -72,17 +72,26 @@ equivalent.
 
 ## Setup
 
-1. Isolated workspace: soltero-skills:lean-worktrees or a feature branch.
-   Never implement on main/master without explicit consent.
-2. Run this skill's `scripts/sdd-workspace PLAN_FILE` — it prints the plan's
+1. Run this skill's `scripts/sdd-workspace PLAN_FILE` — it prints the plan's
    git-ignored artifact directory (`<repo-root>/.soltero/lean-sdd/<plan-basename>/`)
    for the ledger, briefs, reports, and review packages. Another plan's
    directory is never yours.
-3. Ledger: `<workspace>/progress.md`, first line
-   `# lean-sdd ledger — plan: <plan file path>`. If it exists and names your
-   plan: tasks with a `Task <N>: complete` line are DONE — resume at the first
-   task without one; a trailing fix-round line means resume that loop at the
-   next round. After compaction, trust the ledger and `git log` over memory.
+2. Ledger: `<workspace>/progress.md`. The script seeds it on first use: the
+   header line `# lean-sdd ledger — plan: <plan file path>` and five gate
+   lines, each `PENDING` — two for Setup, three for the Finish. You replace
+   each with its recorded form (formats below) as you close it. If the ledger
+   exists and names your plan: tasks with a `Task <N>: complete` line are
+   DONE — resume at the first task without one; a trailing fix-round line
+   means resume that loop at the next round. After compaction, trust the
+   ledger and `git log` over memory, and run `scripts/sdd-gates PLAN_FILE`
+   to see which gates you still owe.
+3. Close the two Setup gates before the first dispatch:
+   - **isolation** — soltero-skills:lean-worktrees, or a feature branch.
+     Never implement on main/master without explicit consent, and never cut a
+     branch in a checkout another session is working in. Record what you used.
+   - **baseline** — run the project's suite on the untouched tree and record
+     the command and result. A red baseline is reported to the human before
+     any task starts; it makes every later failure ambiguous.
 4. Read the plan ONCE. Note Global Constraints and the Task Dependency Table;
    create a todo per task. Scan for plan conflicts (tasks contradicting each
    other or the constraints); present any as one batched question to the human
@@ -177,6 +186,11 @@ loop.
 ## Ledger Line Formats (exact)
 
 ```text
+Setup: isolation — worktree <path> | branch <name> | in place, consent given
+Setup: baseline — <command> → <N passing | red, reported to human>
+Final: review — clean | <K> findings fixed in <a7>..<b7>, re-review clean
+Final: verified — <command> → <counts> on <head7>; live: <what was driven, final state read back | n/a — no UI/endpoint/CLI surface changed>
+Final: integrated — merged <sha7> | pr <url> | kept <branch>
 Task <N>: complete (commits <base7>..<head7>, review clean)
 Task <N>: complete (commits <base7>..<head7>, <K> parked)
 Task <N>: fix round <R>/3 (<X> addressed, <Y> open — <finding one-liners>; commits <a7>..<b7>)
@@ -187,16 +201,41 @@ Task <N>: replan after cap — <why> — returned to lean-plans
 Task <N>: BLOCKED — <reason>
 ```
 
-## Final Review
+## Finish — review, verify, integrate
 
-After all tasks: `scripts/review-package PLAN_FILE MERGE_BASE HEAD`
-(MERGE_BASE = `git merge-base main HEAD`). Dispatch the whole-branch review on
-opus using
-[references/final-review-prompt.md](references/final-review-prompt.md),
-pointed at the ledger's deferred and parked lines for triage. Findings → ONE
-fix dispatch with the complete list, one scoped re-review, adjudicate
-residuals. No second fix wave. When clean: delete the workspace
-(`rm -rf <workspace>`) and use soltero-skills:lean-finishing.
+Three gates, in order, each a ledger line. They are part of this skill and
+are not separate Skill calls: a controller that has run for days and been
+compacted still finds them in the ledger.
+
+1. **Review.** After all tasks: `scripts/review-package PLAN_FILE MERGE_BASE HEAD`
+   (MERGE_BASE = `git merge-base main HEAD`). Dispatch the whole-branch
+   review on opus using
+   [references/final-review-prompt.md](references/final-review-prompt.md),
+   pointed at the ledger's deferred and parked lines for triage. Findings →
+   ONE fix dispatch with the complete list, one scoped re-review, adjudicate
+   residuals. No second fix wave.
+2. **Verify.** Run the full suite (plus typecheck and lint where they exist)
+   yourself, on the final tree, after the last fix commit — the reviewers'
+   and implementers' runs are their claims, not yours. If the build changed
+   a UI screen, an HTTP endpoint or a CLI command, drive it live once and
+   read back the final state it was supposed to change; a green suite does
+   not cover that. The completion message is written from this output, never
+   before it. Rules and the claims table:
+   [references/verification.md](references/verification.md).
+3. **Integrate.** Present the menu (merge locally / push and open a PR /
+   keep the branch) and wait, unless the human already delegated the choice
+   in words. A protected base goes through a PR, never a force-push. Nothing
+   is deleted except on the typed word `discard`. Procedure:
+   [references/finishing.md](references/finishing.md).
+
+Before you say the build is done, run `scripts/sdd-gates PLAN_FILE`. Exit 1
+lists what is still open; the build is not done while it does. Delete the
+workspace (`rm -rf <workspace>`) only after it exits 0.
+
+**The finish gates also apply outside a plan run.** Any time you are about to
+say something is complete, fixed or passing, or a finished branch needs
+integrating, the two references above are the rules — read the one you need;
+no ledger is required for work that never had a plan.
 
 ## Rationalization Table
 
@@ -213,6 +252,8 @@ residuals. No second fix wave. When clean: delete the workspace
 | "The final whole-branch review will catch it" | It triages parked rulings and reviews the diff — it does not re-run your fix loop. Don't hand it work you already know is broken. |
 | "It's a two-line fix, faster to do it myself" | Controller fixes ship unreviewed and pollute coordination context. Dispatch or park. |
 | "Mechanical task — skip review entirely" | The compiler can't check exact names, extra exports, or README rows. SPEC_ONLY on haiku is nearly free. |
+| "Every task was reviewed and the final review is clean — it's done" | Review reads the diff; nobody has run the final tree. `Final: verified` is your own fresh run, and for a changed screen, endpoint or command, one live observation. |
+| "I loaded the finishing rules earlier in this session" | Days and a compaction ago. The gate lines in the ledger are what carried over; `scripts/sdd-gates` tells you what is still open. |
 | "My improvised report/ledger format is equivalent" | It dies at compaction and the next session can't parse it. The contract exists so recovery is mechanical. |
 
 ## Red Flags — STOP
@@ -226,6 +267,11 @@ residuals. No second fix wave. When clean: delete the workspace
 - A `Task N: complete` line while a covering test fails or the last verdict is
   BLOCK — that is the cap being used as an acceptance criterion
 - Editing source files yourself mid-execution
+- "The build is done" while `scripts/sdd-gates` still lists an open gate, or
+  a `Final: verified` line whose numbers came from a reviewer's or
+  implementer's report instead of your own run on the final tree
+- A merge, push or pull request with `Final: integrated` still PENDING and no
+  choice from the human, or the workspace deleted before the gates are closed
 - A reviewer dispatched without a diff file, or a diff built from `HEAD~1`
   (silently drops all but the last commit — use the recorded BASE)
 

@@ -14,9 +14,14 @@ function seeded(variant) { const home = mkdtempSync(join(tmpdir(), "te-setup-"))
 const settingsOf = (home) => JSON.parse(readFileSync(join(home, ".claude", "settings.json"), "utf8"));
 const mdOf = (home) => readFileSync(join(home, ".claude", "CLAUDE.md"), "utf8");
 
-test("windowForModel: 1M for current tiers and [1m] suffix, 200K for haiku", () => {
+test("windowForModel: 1M for current tiers and [1m] suffix, 200K only for the named legacy models", () => {
   assert.equal(windowForModel("opus[1m]"), 1000000);
   assert.equal(windowForModel("claude-haiku-4-5"), 200000);
+  assert.equal(windowForModel("claude-haiku-4-5-20251001"), 200000);
+  assert.equal(windowForModel("claude-opus-4-5"), 200000);
+  assert.equal(windowForModel("claude-haiku-5-5"), 1000000);
+  assert.equal(windowForModel("haiku"), 1000000);
+  assert.equal(windowForModel("claude-opus-5-5"), 1000000);
   assert.equal(windowForModel(undefined), 1000000);
 });
 

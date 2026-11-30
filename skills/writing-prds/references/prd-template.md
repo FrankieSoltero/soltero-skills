@@ -23,11 +23,11 @@ not here.
 The outcomes this exists to cause. 3–5 max, each traceable to the Problem.
 
 ## 4. User Stories & Acceptance Criteria
-Delegate to soltero-skills:prd-user-stories. Every story traces to a requirement;
+Follow `user-stories.md` (this directory). Every story traces to a requirement;
 every criterion is Given/When/Then testable.
 
 ## 5. Scope & Prioritization
-Delegate to soltero-skills:prd-scoping. MoSCoW table + an explicit **Out of scope**
+Follow `scoping.md` (this directory). MoSCoW table + an explicit **Out of scope**
 list. If the ask bundles independent subsystems, this section records the
 decomposition decision instead of absorbing the bundle.
 
@@ -37,7 +37,7 @@ non-functional (security, privacy, compliance, performance) — non-functional
 requirements state their bound, not an adjective.
 
 ## 7. Success Metrics
-Delegate to soltero-skills:prd-success-metrics. Baseline + target + timeframe +
+Follow `success-metrics.md` (this directory). Baseline + target + timeframe +
 measurement source per metric; 3–5 primary.
 
 ## 8. Open Questions & Decisions Log

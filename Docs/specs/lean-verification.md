@@ -1,5 +1,7 @@
 # Skill Spec — lean-verification
 
+> Folded into `lean-sdd` (`references/verification.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 - **Problem:** Agents claim success without fresh evidence: "should pass now",
   status reports from stale runs after further edits, relaying a subagent's
   "success" without checking the diff, satisfaction expressed before any

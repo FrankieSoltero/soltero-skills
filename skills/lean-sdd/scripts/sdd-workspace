@@ -8,6 +8,12 @@
 # artifacts. A self-ignoring .gitignore keeps every plan's workspace out of
 # git status without modifying any tracked file.
 #
+# On first use it also seeds the ledger (progress.md) with its header and the
+# five gate lines every run must record — two at setup, three at the finish.
+# They are written as PENDING so that a controller resuming after compaction
+# reads its open obligations from the file instead of from memory; sdd-gates
+# reports which are still open. An existing ledger is never touched.
+#
 # Adapted from superpowers:subagent-driven-development scripts/sdd-workspace
 # (MIT License, Copyright (c) 2025 Jesse Vincent).
 #
@@ -31,4 +37,17 @@ base="$root/.soltero/lean-sdd"
 dir="$base/$slug"
 mkdir -p "$dir"
 printf '*\n' > "$base/.gitignore"
+
+ledger="$dir/progress.md"
+if [ ! -e "$ledger" ]; then
+  {
+    printf '# lean-sdd ledger — plan: %s\n' "$plan"
+    printf 'Setup: isolation — PENDING\n'
+    printf 'Setup: baseline — PENDING\n'
+    printf 'Final: review — PENDING\n'
+    printf 'Final: verified — PENDING\n'
+    printf 'Final: integrated — PENDING\n'
+  } > "$ledger"
+fi
+
 cd "$dir" && pwd

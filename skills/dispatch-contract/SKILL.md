@@ -33,11 +33,10 @@ brief; let the validator say whether it is there.
 - Ordinary tool calls you make yourself. There is no worker, so there is no channel to type.
 
 This skill also does not decide *whether* to delegate, does not grade the worker's output
-quality (that is a reviewer's job), and does not replace `evidence-gate` (hash-bound
-receipts).
+quality (that is a reviewer's job).
 
-**With `lean-verification`:** that skill owns the claim and is the right reach when you are
-about to speak. This one owns the channel, so the half it leaves open is yours — a failed
+**With `lean-sdd`'s finish gate** (`references/verification.md` there): that gate owns the
+claim and is the right reach when you are about to speak. This one owns the channel, so the half it leaves open is yours — a failed
 verification means the work goes back out, and a re-dispatch is a dispatch. Catching the bad
 claim and then re-sending the same free-text prompt is half the loop closed.
 

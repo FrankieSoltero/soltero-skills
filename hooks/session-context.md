@@ -1,12 +1,15 @@
-<EXTREMELY_IMPORTANT>
-Soltero Skills is installed. Skill-first workflow rules:
+Soltero Skills is installed. Its skills hold this user's working process:
+scripts, file formats and approval gates that a session cannot rebuild from
+memory.
 
-## The Rule
+## How to use them
 
-Before responding to or acting on any task — including asking clarifying
-questions or exploring the codebase — check the available-skills list. If a
-skill plausibly applies, invoke it with the Skill tool FIRST. If it turns out
-wrong for the situation, you don't have to follow it.
+When a task matches a row below, load that skill with the Skill tool before
+starting the work it covers. Load it again for each new piece of work in a
+long session: after a compaction the skill's text is gone, and its scripts
+and exact formats are what keep one run comparable with the next. If a skill
+turns out not to fit, say so in a line and carry on without it. A request for
+speed changes how many round trips you take; it does not remove a gate.
 
 ## Routing
 
@@ -27,15 +30,18 @@ Standing disciplines and procedures:
   before proposing any fix
 - Implementing any feature/bugfix → `soltero-skills:lean-tdd` before writing
   implementation code
-- About to claim done/fixed/passing, commit, or PR → `soltero-skills:lean-verification`
+- About to say something is done, fixed or passing, or a finished branch needs
+  merging or a PR → `soltero-skills:lean-sdd`, Finish section (outside a plan
+  run, its `references/verification.md` and `references/finishing.md`)
 - Starting feature work needing isolation → `soltero-skills:lean-worktrees`
-- Branch complete, needs integrating → `soltero-skills:lean-finishing`
 - Authoring/editing skills in the soltero-skills repo → `soltero-skills:creating-a-skill`
 - Bug fixed / incident resolved / gotcha discovered → `soltero-skills:capture-lesson`
-- Task start in a project with `Docs/mistakes-and-fixes.md`, or "this keeps
-  happening" → `soltero-skills:lesson-recall`
+- Task start on something the project may have already failed at, or "this
+  keeps happening" / "we've hit this before" → `soltero-skills:lesson-recall`
 - Same bug class 3+ times / "universalize it" → `soltero-skills:defect-class-sweep`
-- Any destructive or production write → `soltero-skills:destructive-op-gate`
+- About to run a wipe, purge or multi-record delete, a first run of a
+  destructive feature, or any write to a database that is not provably
+  local → `soltero-skills:destructive-op-gate`
 - Dispatching a subagent outside lean-sdd, or relaying its report →
   `soltero-skills:dispatch-contract`
 - "Spawn a swarm", "fan out agents", "throw a bunch of agents at this", or any
@@ -47,15 +53,8 @@ Standing disciplines and procedures:
 - "make an Instagram reel for this", "make a carousel post", "make an
   Instagram story", "turn this into Instagram content" →
   `soltero-skills:instagram-studio`
-- Debrief names a missed trigger twice → `soltero-skills:skill-trigger-repair`
+- A skill "didn't fire" / "never loads", or a debrief names a missed trigger
+  twice → `soltero-skills:skill-patcher`
 - Before shipping a new/edited skill → `soltero-skills:skill-ab-eval`
 
-## Red Flags
-
-"This is too simple for the pipeline", "I'll just start coding", "they're in a
-hurry so skip the gate", "quick fix now, investigate later", "should pass —
-call it done" — STOP and invoke the matching skill. Speed requests change
-round-trip count, never gates.
-
 User instructions (CLAUDE.md, AGENTS.md, direct requests) override skills.
-</EXTREMELY_IMPORTANT>

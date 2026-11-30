@@ -1,6 +1,6 @@
 ---
 name: writing-prds
-description: Use when asked for a PRD, requirements doc or product spec, or when a raw idea needs requirements before design or code ("we should build…", "write up the requirements for…"). Builds the PRD through one-question-at-a-time dialogue with owner decisions blocking and section-by-section approval; delegates stories, scope and metrics to its child skills. No design or code until approved.
+description: Use when asked for a PRD, requirements doc or product spec, when a raw idea needs requirements before design or code ("we should build…", "write up the requirements for…"), or for one PRD section on its own — "write user stories for X", "add acceptance criteria", "prioritize this feature list", "what should be v1?", "define success metrics". Builds the PRD through one-question-at-a-time dialogue with owner decisions blocking and section-by-section approval. No design or code until approved.
 ---
 
 # Writing PRDs
@@ -30,7 +30,7 @@ asking.
   product idea that needs requirements agreed before design.
 - **Don't use:** technical design of an already-agreed feature (soltero-skills:lean-brainstorming),
   implementation planning (soltero-skills:lean-plans), or filling in a single PRD section
-  when a PRD already exists (use the matching child skill directly).
+  when a PRD already exists (go straight to the matching reference in step 5).
 
 ## Checklist
 
@@ -38,15 +38,18 @@ Create a task per item and complete them in order:
 
 1. **Explore context** — repo, existing Docs/prds, recent commits. No PRD prose yet.
 2. **Scope check first** — if the ask bundles multiple independent subsystems, raise
-   decomposition NOW (via soltero-skills:prd-scoping), before any drafting. Never inside
+   decomposition NOW (per `references/scoping.md`), before any drafting. Never inside
    the finished doc as an aside.
 3. **Elicit** — clarifying questions ONE AT A TIME (multiple choice preferred): problem,
    users, constraints, success criteria. Blocking questions stop the draft (see below).
 4. **Draft section by section** — using `references/prd-template.md`; after each section,
    ask whether it looks right before writing the next.
-5. **Delegate specialist sections** — user stories & acceptance criteria →
-   soltero-skills:prd-user-stories; scope & prioritization → soltero-skills:prd-scoping;
-   success metrics → soltero-skills:prd-success-metrics.
+5. **Specialist sections — read the reference before writing each one.** User stories &
+   acceptance criteria → `references/user-stories.md`; scope & prioritization →
+   `references/scoping.md`; success metrics → `references/success-metrics.md`. Their rules
+   bind the section exactly as they did when these were separate skills. An ask for just one
+   of these sections ("write user stories for X", "what should be v1?", "define success
+   metrics") goes straight to its reference; the PRD dialogue is not required first.
 6. **Write the doc** — `Docs/prds/YYYY-MM-DD-<topic>-prd.md` (user's preferred location
    overrides).
 7. **Self-review** — scan for placeholders/TBDs, contradictions, ambiguity, scope creep,
@@ -98,3 +101,5 @@ looking doc whose core decisions you invented.
 ## Bundled assets
 
 - `references/prd-template.md` — canonical section template the draft follows.
+- `references/user-stories.md`, `references/scoping.md`, `references/success-metrics.md` —
+  the rules for those three sections (separate skills until 1.1.0).

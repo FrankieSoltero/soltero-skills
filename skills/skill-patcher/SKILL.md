@@ -1,6 +1,6 @@
 ---
 name: skill-patcher
-description: Use when running the recurring meta-pass ("run skill-patcher", "patch the skills from the corrections ledger", scheduled maintenance) that turns clustered correction evidence (Docs/corrections-ledger.md, Docs/mistakes-and-fixes.md) into refine-in-place edits to the skills that caused them, via a branch + PR. Never merges its own PRs; a single correction goes to correction-compiler.
+description: Use when running the recurring meta-pass ("run skill-patcher", "patch the skills from the corrections ledger", scheduled maintenance) that turns clustered correction evidence (Docs/corrections-ledger.md, Docs/mistakes-and-fixes.md) into refine-in-place skill edits via a branch + PR, or when a skill "didn't fire", "isn't triggering", "never loads" or a debrief names the same missed trigger on two dates. Never merges its own PRs; a single correction goes to correction-compiler.
 ---
 
 # Skill Patcher
@@ -23,6 +23,18 @@ convenience never do.
   incident → hook + ledger entry). You read its output; you don't duplicate it.
 - Authoring a new skill (`creating-a-skill`) or staleness triage (`skill-gardener`).
 - Editing application code — skill/ruleset guidance files only.
+
+## Two kinds of evidence, two passes
+
+- **The skill loaded and steered wrong** — correction evidence. The pass below.
+- **The skill matched the work and never loaded** — a debrief corpus names it under
+  `## Missed triggers` on two or more dates, or someone asks why a skill "didn't fire".
+  The body was never read, so the body is never the fix: follow
+  `references/trigger-repair.md` instead. It runs the bundled parser
+  (`node ${CLAUDE_SKILL_DIR}/scripts/missed-triggers.mjs Docs/debriefs --routing . --markdown`),
+  recovers the phrasing the user actually typed, and proposes a description clause plus a
+  routing line. It has its own hard rules — it proposes diffs and applies nothing until a
+  human has seen each one.
 
 ## The Pass
 
@@ -116,3 +128,6 @@ tool result from this run.
   threshold worked examples, routing singles back.
 - `references/pr-format.md` — branch naming, PR title/description template with
   per-change Traced-To, self-modification labeling.
+- `references/trigger-repair.md` — the missed-trigger pass: procedure, hard rules,
+  rationalizations; `references/trigger-repair-protocol.md` — phrasing recovery, the
+  description-rewrite recipe, the routing surfaces, the ledger format, the re-check.
