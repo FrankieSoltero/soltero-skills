@@ -134,7 +134,7 @@ per category — and: the docs-root decision and where it is recorded, every `(u
 `(does not exist)` line, the open questions, the entry doc's line count against the budget, and
 the standard's path (`CREATED` vs `EXISTS`). Open a PR. **The branch is the deliverable**: with
 no remote, or no PR permission, leave `docs/standardize` in place and say so — never merge it
-into `main` yourself; integration is the reviewer's step (`lean-finishing`).
+into `main` yourself; integration is the reviewer's step (`lean-sdd`'s finish gate).
 
 ## Rationalization Table
 

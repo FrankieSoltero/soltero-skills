@@ -50,11 +50,12 @@ Standing disciplines and procedures:
   `skills/lean-debugging/SKILL.md` before proposing any fix
 - Implementing any feature/bugfix → open `skills/lean-tdd/SKILL.md` before
   writing implementation code
-- About to claim done/fixed/passing, commit, or PR → open
-  `skills/lean-verification/SKILL.md`
+- About to say something is done, fixed or passing, or a finished branch
+  needs merging or a PR → open `skills/lean-sdd/SKILL.md` at its Finish
+  section (outside a plan run, `skills/lean-sdd/references/verification.md`
+  and `references/finishing.md`)
 - Starting feature work needing isolation → open
   `skills/lean-worktrees/SKILL.md`
-- Branch complete, needs integrating → open `skills/lean-finishing/SKILL.md`
 - Authoring/editing skills in this repo → open
   `skills/creating-a-skill/SKILL.md`
 - Bug fixed, incident resolved, or gotcha discovered → open
@@ -94,8 +95,9 @@ Standing disciplines and procedures:
   `skills/token-economy/SKILL.md` (the audit and setup scripts are
   dependency-free Node and run anywhere; pass `--home` to point them at a
   different user-scope directory)
-- A debrief names a missed trigger twice → open
-  `skills/skill-trigger-repair/SKILL.md` (the parser is dependency-free Node
+- A skill "didn't fire" / "never loads", or a debrief names a missed trigger
+  twice → open `skills/skill-patcher/references/trigger-repair.md` (the
+  parser `skills/skill-patcher/scripts/missed-triggers.mjs` is dependency-free Node
   and runs anywhere; `hooks/session-context.md` has no non-Claude-Code
   equivalent, so repair `AGENTS.md`'s routing first)
 - "make an Instagram reel for this", "make a carousel post", "make an

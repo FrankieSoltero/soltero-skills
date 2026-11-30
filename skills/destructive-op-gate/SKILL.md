@@ -31,7 +31,7 @@ does not. Nothing here gates routine work, and that restraint is the point: a ga
 fires on everything is the approval fatigue that makes the tier-3 prompt meaningless when
 it finally matters. This skill also does not review schema or query source for defects (that is
 `prisma-safety-review`), gate lifecycle claims like "done" or "merge-ready" (that is
-`evidence-gate`), or install anything.
+`lean-sdd`'s finish gate), or install anything.
 
 ## Tiers
 

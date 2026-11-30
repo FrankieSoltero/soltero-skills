@@ -40,8 +40,11 @@ export function parseArgs(argv) {
 export function windowForModel(model) {
   const m = String(model || "").toLowerCase();
   if (/\[1m\]/.test(m)) return 1000000;
-  if (/haiku/.test(m)) return 200000;
-  return 1000000; // every current opus / sonnet / fable tier is 1M
+  // Only the named legacy models are 200K (models overview, checked 2026-11-30: Haiku 4.5
+  // and Opus 4.5). A bare alias ("haiku") resolves to the current generation, which is 1M —
+  // matching on the family name alone made a current Haiku session look 5x fuller than it was.
+  if (/claude-(haiku|opus)-4-5/.test(m)) return 200000;
+  return 1000000; // every current fable / opus / sonnet / haiku tier is 1M
 }
 
 // Markers must occupy an entire line by themselves — protocol.md's own prose mentions the

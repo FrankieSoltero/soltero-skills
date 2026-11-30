@@ -1,5 +1,7 @@
 # Skill Spec — prd-scoping
 
+> Folded into `writing-prds` (`references/scoping.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 **Status:** Spec written 2026-07-23. Child skill of [writing-prds](writing-prds.md).
 
 - **Problem:** Under stakeholder pressure ("it's all critical"), an agent marks

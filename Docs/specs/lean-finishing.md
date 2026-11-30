@@ -1,5 +1,7 @@
 # Skill Spec — lean-finishing
 
+> Folded into `lean-sdd` (`references/finishing.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 - **Problem:** At branch-finish time agents integrate on stale evidence
   ("tests passed earlier"), merge without asking (the integration decision is
   the human's), treat ambiguous phrases as authorization to delete work, and

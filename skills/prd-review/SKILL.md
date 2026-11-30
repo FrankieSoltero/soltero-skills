@@ -39,7 +39,7 @@ score yourself.
   soltero-skills:writing-prds; re-review after revisions.
 - **Don't use:** reviewing code diffs (/code-review), design docs
   (soltero-skills:lean-brainstorming owns those), or writing PRD content
-  (soltero-skills:writing-prds and its children).
+  (soltero-skills:writing-prds).
 
 ## The Loop
 
@@ -49,7 +49,10 @@ score yourself.
    Six graders (one per dimension, weights 15/20/15/15/15/20), band-anchored 0–100
    scores with quoted evidence, skeptic on every score ≥90, re-grade on confirmed
    misses (script records min of grade and re-grade), deterministic weighted total in
-   the script. *Fallback (no Workflow tool):* dispatch the same six graders as parallel
+   the script. To launch it, first `Read` the bundled `workflows/review.mjs` and then
+   pass that same `scriptPath` (the Workflow tool only accepts a path the session can
+   already read); if it still refuses, pass the text you read as the inline `script`.
+   Never copy the script into a project or scratch folder. *Fallback (no Workflow tool):* dispatch the same six graders as parallel
    subagents with the same prompts + rubric, skeptic any ≥90, compute the weighted
    total yourself with the same formula — never merge the six into one reviewer.
    Models as in the script — graders on sonnet, skeptics and re-graders on opus (the

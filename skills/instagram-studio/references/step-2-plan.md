@@ -18,7 +18,7 @@ do not carry it in your head into Step 3.
 
 ## Angle and hook ideas — optional
 
-`soltero-skills:trend-research` can be mentioned as a source of angle or
+A sourced web search for what is current in the niche can supply angle or
 hook ideas when the user wants options. It is never required, never blocks
 this step, and nothing it returns becomes a fact — a trend is a framing, not
 a claim about the product.

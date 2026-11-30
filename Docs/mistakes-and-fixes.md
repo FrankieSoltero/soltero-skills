@@ -156,3 +156,19 @@ A running log of bugs, root causes, fixes, and lessons.
 - **Lesson:** Before renaming, matrixing, or splitting a CI job, read the required checks (gh api repos/<o>/<r>/rules/branches/main) and keep every required context reporting — a green run that never posts the required name blocks merges forever
 - **Regression test:** (none yet)
 - meta: h:0/x:0 | provenance: first-party
+
+## 2026-11-30 — A skill audit reported 'audited at e5fff00, main' while origin/main was five merged PRs ahead of the local checkout
+
+- **Symptom:** A skill audit reported 'audited at e5fff00, main' while origin/main was five merged PRs ahead of the local checkout
+- **Root cause:** The audit started from the local main without fetching; five skill-patch and memory PRs had been merged on GitHub (2026-10-02 to 2026-10-17) and never pulled, so the report's commit and the open-PR picture were both stale
+- **Fix:** Pulled before branching; the five commits touched 10 files and changed no finding, and the report now says which commit origin was at
+- **Lesson:** Before auditing or branching in a repo that cloud routines also write to, run git fetch and compare HEAD with origin/main; state the remote commit in the report, not just the local one
+- **Regression test:** none - a gardener run could print 'git rev-list --count HEAD..origin/main' in its header
+
+## 2026-11-30 — A mutation check restored the script with 'git checkout --', which discarded the uncommitted implementation along with the mutation
+
+- **Symptom:** A mutation check restored the script with 'git checkout --', which discarded the uncommitted implementation along with the mutation
+- **Root cause:** The file under test had never been committed, so the last committed version was the pre-implementation one; the restore command assumed the working copy before the mutation equalled HEAD
+- **Fix:** Restored from the copy taken just before the mutation and re-ran the tests (8 passing)
+- **Lesson:** When mutation-checking uncommitted code, restore from a copy made before the mutation (or commit first); 'git checkout -- file' only restores what was committed
+- **Regression test:** none - procedural

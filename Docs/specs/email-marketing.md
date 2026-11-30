@@ -1,5 +1,7 @@
 # Skill Spec — email-marketing
 
+> Folded into `content-marketing` (`references/email.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 - **Problem:** Asked to write customer-acquisition email (cold outreach,
   onboarding sequences, newsletters), agents produce spam-pattern copy
   (clickbait subjects, wall-of-text pitches, fake urgency, "quick question"

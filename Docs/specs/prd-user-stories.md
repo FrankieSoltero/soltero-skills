@@ -1,5 +1,7 @@
 # Skill Spec — prd-user-stories
 
+> Folded into `writing-prds` (`references/user-stories.md`) in 1.1.0. This spec is kept as the record of what the rules were written against.
+
 **Status:** Spec written 2026-07-23. Child skill of [writing-prds](writing-prds.md).
 
 - **Problem:** Asked for user stories or acceptance criteria, an agent produces

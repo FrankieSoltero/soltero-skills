@@ -14,6 +14,13 @@ Append exactly one line to `Docs/debriefs/skip-log.md`:
 - YYYY-MM-DD — no coding signals in 24h window (<N> sessions scanned: <one clause on what they were>) — skipped: no report, no push.
 ```
 
+One sentence, 40 words at most. Session ids, mtimes, tool-call counts and the story of
+the previous night's run do not belong in it: the log is read as a calendar, and a line
+that runs to several hundred words hides the one fact it exists to record. If the run
+found something that must not be lost — a transcript root it could not read, an earlier
+date with neither a report nor a skip line — add one further clause of 25 words at most
+naming it, and put the detail in the next report's Workflow observations.
+
 ## Daily lite report — `Docs/debriefs/YYYY-MM-DD.md`
 
 ```markdown
@@ -34,6 +41,7 @@ Append exactly one line to `Docs/debriefs/skip-log.md`:
 
 - **<skill>** — not invoked in <session file>; activity at <approx. turn/timestamp>
   matches its description ("<quoted trigger phrase>"). <One sentence of evidence.>
+  Outcome: <behaviour-present | behaviour-absent | harm — what went wrong | unclear>.
   Recommendation only — route any fix via creating-a-skill / skill-patcher.
 
 ## Workflow observations
@@ -48,6 +56,24 @@ Append exactly one line to `Docs/debriefs/skip-log.md`:
   grep sweep clean. Never restate what was redacted or where the live values live.
   `None needed.` when the window carried nothing sensitive.
 ```
+
+**The outcome tag is mandatory on every missed-trigger bullet.** A skill that did not
+load is only half an observation; what the reader needs is whether the thing the skill
+exists to cause happened anyway.
+
+- `behaviour-present` — the session did what the skill requires without loading it: ran
+  the suite fresh before the claim, batched its questions and waited for approval, named
+  a root cause before the fix. Say in the evidence sentence what you saw.
+- `behaviour-absent` — it did not, and nothing visibly went wrong in the window.
+- `harm — <what>` — it did not, and the window shows the cost: a claim that was false, a
+  build that started unapproved, commits crossed between sessions, a wrong recovery step.
+- `unclear` — the transcript does not show it either way.
+
+For a skill whose product is a script or a file format (`destructive-op-gate`,
+`lesson-recall`, `dispatch-contract`, `capture-lesson`, `plan-review`, `lean-sdd`),
+`behaviour-present` means that script ran or that format was produced by it. A record
+written by hand in the skill's style is `behaviour-absent`: the copy carries the layout
+and none of the checks.
 
 Every section, every day, in this order. The telemetry table's trigger-kind and
 outcome columns are mandatory per row — one value each from the classification tables
@@ -66,8 +92,9 @@ in `scan-protocol.md` (trigger kind: `user-command` | `user-request` | `auto-mat
 ### Per-skill grades
 
 **<skill> — Grade: <A-F>** (or **<skill> — N/A**)
-- Opportunities observed / times fired; trigger quality; friction events
-  (fired-then-corrected), each citing session file + moment.
+- Opportunities observed; on how many the behaviour was present (loaded or not), absent,
+  or harmful; times loaded; friction events (fired-then-corrected) — each citing session
+  file + moment.
 - N/A entries carry one line of reasoning: zero relevant opportunity observed.
 
 ### Improvement recommendations (corrections-ledger-compatible)
@@ -81,9 +108,20 @@ in `scan-protocol.md` (trigger kind: `user-command` | `user-request` | `auto-mat
 
 ### Grading rubric
 
-- **A** — fired on every relevant opportunity, completed clean, findings/output sound.
-- **B–C** — fired but with friction (user corrections, partial misses) — cite each.
-- **D–F** — clear opportunities missed; **F** = missed essentially all of them.
+Grade what happened, not what was loaded. The question is whether the skill's behaviour
+was present on its opportunities; whether a Skill call produced it is reported beside the
+grade, never as the grade.
+
+- **A** — behaviour present on every relevant opportunity, no friction, output sound.
+- **B–C** — behaviour present with friction (user corrections), or absent on a minority
+  of opportunities with no harm — cite each.
+- **D–F** — behaviour absent on most opportunities, or any `harm` outcome; **F** = absent
+  on essentially all of them, or harm more than once.
+- **Never loaded, behaviour present.** Grade it on the behaviour (usually A or B) and add
+  the line `Loaded: 0 of <N> — behaviour present without it.` That is a signal about the
+  skill, not about the sessions: when it holds for five or more opportunities in two
+  consecutive weekly reviews, the recommendation is to fold or retire the skill, and never
+  to force the load.
 - **N/A** — zero relevant opportunity in the window. Never F, never a "fair middle"
   letter. Every A–F entry cites at least one session; a grade with no citation is
   invalid and must become evidence-backed or N/A.

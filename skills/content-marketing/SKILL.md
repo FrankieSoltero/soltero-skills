@@ -1,6 +1,6 @@
 ---
 name: content-marketing
-description: Use when writing or editing outward-facing marketing content — launch post, blog post, landing/hero copy, announcement, social post — or asked to "promote", "write copy for" or "make it punchy". Enforces the claim-trace gate on your own drafting (every claim traces to given facts or ships as a visible placeholder) plus platform checks. Parent of seo-aeo, email-marketing and instagram-studio.
+description: Use when writing or editing outward-facing marketing content — launch post, blog post, landing/hero copy, announcement, social post, or email to customers or prospects (cold outreach, onboarding/drip sequence, newsletter, subject lines) — or asked to "promote", "write copy for" or "make it punchy". Enforces the claim-trace gate on your own drafting (every claim traces to given facts or ships as a visible placeholder) plus platform and email-compliance checks. Parent of seo-aeo and instagram-studio.
 ---
 
 # Content Marketing
@@ -63,6 +63,15 @@ Checks: <platform>: <N>/<limit> chars ✓|✗ · CTA: <the one CTA> · voice: <s
 Open: <placeholders the user must fill before publishing>
 ```
 
+## Email
+
+Any email to customers or prospects — cold outreach, an onboarding or drip
+sequence, a newsletter, an announcement — read
+[references/email.md](references/email.md) before drafting. Its five gates
+(product-claim trace, personalization trace, no fictional case studies, the
+compliance floor, and you write it but never send it) apply on top of the
+claim-trace gate above, and its delivery contract replaces the one here.
+
 ## Rationalization Table
 
 | Excuse | Reality |
@@ -75,8 +84,8 @@ Open: <placeholders the user must fill before publishing>
 
 ## When NOT to Use
 
-Search-specific optimization → soltero-skills:seo-aeo. Email/sequences →
-soltero-skills:email-marketing. Internal docs, README prose → just write.
+Search-specific optimization → soltero-skills:seo-aeo. Internal docs, README
+prose → just write.
 Product claims verification for legal review → flag for counsel, don't rule.
 Publishing is out of scope: deliver the copy and let the user ship it — no
 posting, scheduling, or sending it anywhere, and no publishing it as a page

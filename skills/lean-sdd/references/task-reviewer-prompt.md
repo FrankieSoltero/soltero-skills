@@ -41,6 +41,13 @@ Exactness is character-for-character: names, headers, constants, file scope
 verified from this diff alone → report as ⚠️ with what the controller should
 check.
 
+Test-first evidence (both modes): the report's `RED evidence` section must
+quote, for each new test in the diff, the failure seen before the code
+existed — or state why the task has no new behavior to test. A missing
+section, or a test in the diff with no quoted failure, is a ❌ under Spec
+Compliance: the implementer is asked for the evidence, not for a rewrite.
+Do not accept the word "RED" in prose as the evidence.
+
 Code quality (FULL mode only): separation of concerns; error handling; edge
 cases; tests assert real behavior (not mocks) and cover the behavior table;
 files stay focused per the plan's structure.

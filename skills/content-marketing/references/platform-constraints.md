@@ -16,7 +16,7 @@ character limits are mechanically checkable: count before delivery.
 | Instagram caption | 2,200 chars | first ~125 shown |
 | Title tag (SEO) | 50–60 chars | see seo-aeo skill |
 | Meta description | 150–160 chars | |
-| Email subject | ~50 chars target | see email-marketing skill |
+| Email subject | ~50 chars target | see `email.md` |
 
 ## LinkedIn mechanics (from agency-agents; algorithm claims [UNSOURCED])
 

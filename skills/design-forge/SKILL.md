@@ -53,8 +53,8 @@ explicit user pick of a specific preview plus confirmation of the restated chang
 ## Apply mode ("give me design options" / "restyle X" / "make it look good")
 
 1. **Detect.** Read the target repo: package.json, framework config, existing Tailwind
-   or design tokens. Output: stack + constraints. No front end at all → offer
-   `scaffold-frontend` first and resume after.
+   or design tokens. Output: stack + constraints. No front end at all → offer to
+   scaffold one with the framework's own current CLI first, and resume after.
 2. **Directions.** Load the plugin `frontend-design` skill (aesthetic philosophy lives
    there; this skill owns sourcing/selection). Compose 3-4 genuinely different
    directions (e.g. brutalist / soft-minimal / dense-data / editorial) using only
@@ -125,7 +125,8 @@ same marketing page. Rejected means rejected: preview-only or a verified alterna
 ## When NOT to Use
 
 - Pure logic/backend work with no visual surface.
-- Project bootstrap from nothing — `scaffold-frontend` first, then apply mode.
+- Project bootstrap from nothing — scaffold with the framework's own CLI first, then
+  apply mode.
 - Reviewing a diff (`/code-review`) or debugging CSS you didn't restyle.
 
 ## Rationalization Table

@@ -88,12 +88,15 @@ Scan mechanics (window, JSONL shapes, signal detection, classification tables):
    invocation with **trigger kind** and **outcome signal** (classification tables in
    the scan protocol — a telemetry row without both fields is incomplete); candidate
    missed triggers (session activity matching an installed skill's frontmatter
-   description with no invocation), each with session file + approximate turn cited.
+   description with no invocation), each with session file + approximate turn cited
+   and its **outcome tag** — was the skill's behaviour present anyway, absent, or
+   absent with visible harm (definitions in the report format).
 4. **Write the daily report** to `Docs/debriefs/YYYY-MM-DD.md` with the canonical
    section set — all sections present, "None observed." where empty. Redact per Hard
    Rule 2, then run the grep sweep.
 5. **Sunday: append the weekly deep section** — per-skill grades over the trailing 7
-   days (rubric in report-format), improvement recommendations in the exact
+   days, graded on whether the behaviour happened and not on whether the skill was
+   loaded (rubric in report-format), improvement recommendations in the exact
    corrections-ledger-compatible entry template (Rule-ID-less, full field set — "close
    enough" breaks `skill-patcher`), coverage-gap analysis naming new-skill candidates
    only for *recurring* unmatched work.
@@ -108,7 +111,10 @@ Scan mechanics (window, JSONL shapes, signal detection, classification tables):
 |--------|---------|
 | "The user worked hard today — a research-day report beats silence." | Coding day is the gate, not effort. The skip-log line is the record; quiet days stay quiet (Hard Rule 4). |
 | "A minimal stub keeps the date sequence unbroken." | A stub is a report. The unbroken record lives in skip-log.md, which the report reader can check. |
-| "The migration went green, so the un-fired skill is a non-event." | Green proves the checks weren't needed this time, not that they happened. Missed triggers are the core portfolio-vs-work signal — report them with evidence. |
+| "The migration went green, so the un-fired skill is a non-event." | Green proves the checks weren't needed this time, not that they happened. Report the miss, and tag whether the checks ran anyway: `behaviour-absent` on a green day is still a finding. |
+| "It never loaded all week — that's an F." | F scores behaviour that was absent or did harm. A skill that never loaded while every session did what it asks is a skill the sessions no longer need; grade the behaviour and note `Loaded: 0 of N`. |
+| "Recommend the Skill call be made mandatory so it fires next time." | Only when the outcome tags show the behaviour missing. Forcing a load whose behaviour is already present adds cost and changes nothing. |
+| "The skip line should carry the whole scan so nothing is lost." | The skip log is a calendar. One sentence; anything that must survive gets one more short clause and goes in the next report. |
 | "A report nobody acts on is worthless — I'll fix the trigger while I'm here." | The debrief measures; it never edits. One rogue nightly edit outranks every report it ever wrote. Recommend, cite, hand off. |
 | "The token is already in the transcript on this machine." | The report is a new, committed, shareable artifact. Checklist placeholders, whole-email redaction, grep sweep — every time. |
 | "I omitted the value; pointing at where it lives is harmless." | "See `.env.staging` for the live value" turns the report into an index of secrets. Redact the value AND the location. |
@@ -127,5 +133,7 @@ Scan mechanics (window, JSONL shapes, signal detection, classification tables):
   draft report; finishing without the grep sweep.
 - A letter grade with no cited session, or any letter grade for a zero-opportunity
   skill.
+- A missed-trigger bullet with no outcome tag, or a D/F resting only on "not loaded".
+- A skip-log line longer than one sentence plus one short clause.
 - A weekly recommendation whose field set deviates from the ledger-compatible template.
 - A push failure about to abort or degrade the report: the report lands regardless.

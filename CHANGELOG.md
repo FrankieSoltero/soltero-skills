@@ -5,8 +5,70 @@ project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
+A trim-and-update release: 52 skills → 39. It follows the audit in
+`Docs/skill-garden-report-2026-11-30.md`, which read four months of debrief telemetry
+against each skill. The minor bump is for the removed skill names; nothing was A/B-evaluated
+for this release (see "Not measured" below).
+
+### Removed
+
+- **Retired:** `evidence-gate`, `trend-research`, `feedback-synthesis`, `scaffold-frontend` —
+  no recorded load in 51 debrief reports. The last three describe behaviour a current model
+  with web and registry access already has; `evidence-gate` had no receipts directory anywhere
+  and priced itself at 1.2x–3.8x.
+- **Moved out of the plugin:** `mini-game-craft`, `multiplayer-game-dev` — project-specific;
+  they now live as project skills in the game repository they were written from.
+
+### Changed
+
+- **Folded into their parents** (content kept as references, scenarios moved alongside):
+  `email-marketing` → `content-marketing`; `prd-scoping`, `prd-success-metrics`,
+  `prd-user-stories` → `writing-prds`; `skill-trigger-repair` → `skill-patcher` (its parser
+  is now `skill-patcher/scripts/missed-triggers.mjs`); `lean-verification` and
+  `lean-finishing` → `lean-sdd`'s finish step. Parent descriptions carry the folded trigger
+  phrases.
+- **`lean-sdd`: setup and finish gates live in the ledger.** `scripts/sdd-workspace` seeds
+  `progress.md` with five `PENDING` gate lines (isolation, baseline, final review, verified,
+  integrated) and the new `scripts/sdd-gates` lists the ones still open, exit 1 until all are
+  recorded. Long-lived controllers ran the pipeline from memory after compaction and the
+  end-of-build skills never loaded; the gate lines are what survives. The implementer prompt
+  states the test-first and fresh-evidence rules inline and asks for a `RED evidence` section,
+  and the task reviewer treats a missing one as a spec gap.
+- **`dev-debrief` grades behaviour, not loads.** Every missed-trigger bullet carries an outcome
+  tag (`behaviour-present`, `behaviour-absent`, `harm`, `unclear`); weekly grades rest on it,
+  and a skill that never loads while its behaviour is present is reported as a fold or retire
+  candidate. The skip-log line is capped at one sentence.
+- **`plan-review`: one launch path and an owner-budget rule.** Read the bundled script, then
+  launch it by its own path (or inline) — never from a copy. A blocked last round under an
+  owner's round budget is a question for the owner before the build, and a waived plan is
+  reported as waived. `prd-review` gets the same launch note.
+- **Session hook rewritten as a plain routing table** — no `EXTREMELY_IMPORTANT` wrapper or
+  red-flag block — and reconciled with `AGENTS.md`.
+
+- **Skill patches merged from the scheduled passes** (#23–#25, #28, #36, #39): `lean-plans`,
+  `lean-sdd` and `plan-review` carry a repo's declared size cap and no-duplication rule;
+  `creating-a-skill` requires a bundled script's test to spawn it and assert produced
+  content, and a RED baseline's setup to be verified; `lesson-recall` fires on the kind of
+  artifact being written, before the file exists.
+- **Node ≥ 22 required** (`engines`); Node 20 reached end-of-life 2026-04-30. CI runs 22
+  and 24 with SHA-pinned actions and a read-only token.
+- **`npm run check` passes** — markdownlint is scoped by `.markdownlint-cli2.jsonc` to
+  authored docs (was 175,175 errors across worktrees and eval transcripts) and is a CI
+  hard gate, as is `check:workflows`, which now covers all 7 bundled workflows (was 3).
+
+### Not measured
+
+- No with/without A/B evaluation was run for this release. The folds move existing text; the
+  `lean-sdd`, `dev-debrief`, `plan-review` and hook edits rest on failures observed in real
+  sessions and cited in the audit report, not on paired runs.
+
 ### Fixed
 
+- **`token-economy` context window** — `windowForModel()` returned 200K for any model name
+  containing "haiku", so a current Haiku session (1M) looked five times fuller than it was.
+  Only the legacy Haiku 4.5 and Opus 4.5 are 200K now; a bare alias resolves to 1M.
 - **ESM entry-point guard, GP-001 v2** — five more scripts compared the raw `argv[1]` with
   `fileURLToPath(import.meta.url)`, a spelling the v1 detectors missed; through a symlinked
   path they printed nothing and exited 0 (`tools/lint-frontmatter.mjs`, a CI gate, among
@@ -42,14 +104,6 @@ project adheres to Semantic Versioning.
   `prisma-safety-review` ×2, `capture-lesson`'s `append-lesson`, `transcript-reader`'s
   `ingest`; each file mutation-checked, since it was written after the code.
 - **Frontmatter lint rejects values strict YAML cannot parse** (an unquoted colon-space or space-hash in a value).
-
-### Changed
-
-- **Node ≥ 22 required** (`engines`); Node 20 reached end-of-life 2026-04-30. CI runs 22
-  and 24 with SHA-pinned actions and a read-only token.
-- **`npm run check` passes** — markdownlint is scoped by `.markdownlint-cli2.jsonc` to
-  authored docs (was 175,175 errors across worktrees and eval transcripts) and is a CI
-  hard gate, as is `check:workflows`, which now covers all 7 bundled workflows (was 3).
 
 ## [1.0.28] - 2026-09-17
 

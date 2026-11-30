@@ -86,7 +86,7 @@ node ${CLAUDE_SKILL_DIR}/scripts/economy-setup.mjs --apply --effort high     # a
 |---|---|
 | `HOOK_SCRIPT` | `<home>/.claude/hooks/context-watch.mjs` exists (copied from `agent-handoff`) |
 | `HOOK_ENTRY` | one `UserPromptSubmit` entry runs it |
-| `HOOK_WINDOW` | `HANDOFF_CONTEXT_WINDOW` matches the configured model (1M for opus/sonnet/fable tiers and `[1m]`, 200K for haiku); `--window N` overrides |
+| `HOOK_WINDOW` | `HANDOFF_CONTEXT_WINDOW` matches the configured model (1M for every current tier and `[1m]`; 200K only for the legacy Haiku 4.5 and Opus 4.5); `--window N` overrides |
 | `EFFORT` | informational unless `--effort` is passed; the protocol recommends `high` |
 | `PROTOCOL_BLOCK` | `~/.claude/CLAUDE.md` carries the current block from `references/protocol.md` exactly once, between `<!-- token-economy:start/end -->` |
 | `CONFLICTS` | warn-only: lines outside the block that say to inherit the model or to compact |
