@@ -5,6 +5,20 @@ project adheres to Semantic Versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- **agent-handoff's `context-watch` hook measured the transcript file, not the context.** It
+  took bytes ÷ 4 of the whole transcript, which keeps every compacted-away turn: a 51.8 MB
+  session read 1295% of a 1M window while the model reported 20%. The hook now reads the usage
+  recorded on the latest main-thread turn (falling back to the post-compaction count, then to
+  bytes written since the last compaction). Checked against 60 real transcripts and against
+  the harness's own pre-compaction counts (64 compactions, all within 2.5%). Because the
+  figure is now real, a threshold above the point where sessions auto-compact never fires:
+  see `skills/agent-handoff/reference.md`.
+- **The hook no longer nudges sessions that cannot write files.** It stays silent when the
+  project's settings deny both `Write` and `Edit`, where HANDOFF.md cannot be written.
+- The hook has tests for the first time (`skills/agent-handoff/scripts/context-watch.test.mjs`).
+
 ## [1.1.0] - 2026-11-30
 
 A trim-and-update release: 52 skills → 39. It follows the audit in

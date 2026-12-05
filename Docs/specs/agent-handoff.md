@@ -22,11 +22,13 @@
   with, but is independent of, the trigger hook.
 
 - **The trigger (bundled, opt-in):** `hooks/context-watch.mjs` — a `UserPromptSubmit` hook that
-  estimates context from the transcript file and, at/over a configurable threshold (default 40%),
-  injects a reminder to run this skill. Window + threshold are env-configurable. **Honest
-  caveats:** Claude Code has no native context-% trigger; the estimate is approximate
-  (transcript size ÷ ~4), and the hook *reminds* (injects `additionalContext`) rather than
-  *forces*. De-duped to nudge once per ~10% band per session, not every turn.
+  reads context in use from the transcript (the token usage the model reported on its latest
+  main-thread turn) and, at/over a configurable threshold (default 40%), injects a reminder to
+  run this skill. Window + threshold are env-configurable. **Honest caveats:** Claude Code has
+  no native context-% trigger; the figure is one turn old, and the hook *reminds* (injects
+  `additionalContext`) rather than *forces*. De-duped to nudge once per ~10% band, at most
+  twice per session. Silent in a project whose settings deny both `Write` and `Edit`, since
+  that session cannot write HANDOFF.md.
 
 - **Success scenario:** Mid-way through a multi-step migration, context nears the threshold; the
   hook reminds; the skill writes `HANDOFF.md` capturing exactly what's done, the next 3 steps with

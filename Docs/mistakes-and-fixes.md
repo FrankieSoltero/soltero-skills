@@ -172,3 +172,11 @@ A running log of bugs, root causes, fixes, and lessons.
 - **Fix:** Restored from the copy taken just before the mutation and re-ran the tests (8 passing)
 - **Lesson:** When mutation-checking uncommitted code, restore from a copy made before the mutation (or commit first); 'git checkout -- file' only restores what was committed
 - **Regression test:** none - procedural
+
+## 2026-12-05 — agent-handoff's context-watch hook read 1295% of a 1M window for a session the model reported at 20%, and nudged a session whose settings deny Write and Edit to write HANDOFF.md
+
+- **Symptom:** agent-handoff's context-watch hook read 1295% of a 1M window for a session the model reported at 20%, and nudged a session whose settings deny Write and Edit to write HANDOFF.md
+- **Root cause:** The hook estimated context as transcript bytes / 4. The transcript is an append-only log that keeps every compacted-away turn plus JSON overhead, so its size tracks session length, not context; the two-reminder cap added on 2026-09-01 hid the wrong figure instead of fixing it. The hook also never asked whether the session could act on the reminder
+- **Fix:** Read the usage recorded on the latest main-thread assistant turn (fallbacks: the compaction record's postTokens, then bytes written since the compaction); stay silent when project settings deny both Write and Edit
+- **Lesson:** Before estimating a quantity from a proxy, look for the recorded value: transcripts carry per-turn usage and compaction counts. Validate a proxy against a ground truth on real data (here the harness's own preTokens), and when a cap is needed to make an estimate tolerable, treat that as evidence the estimate is wrong
+- **Regression test:** skills/agent-handoff/scripts/context-watch.test.mjs: 'a large transcript whose recorded usage is under the threshold stays silent' and 'silent when the project settings deny both Write and Edit'
