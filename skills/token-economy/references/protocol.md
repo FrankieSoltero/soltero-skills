@@ -11,10 +11,9 @@ is commentary on why each line exists (numbers from `references/findings-2026-09
 - **One long orchestrator session per project, riding the cache.** Long sessions are the
   cheap ones when the prompt cache stays warm; do not split work into short sessions to
   "save context" — a fresh session re-reads everything cold.
-- **Handoff + `/clear`, never `/compact`.** When the context-watch hook reminds you (~40% of
-  the window) or context feels heavy, run `agent-handoff` to refresh `HANDOFF.md`, then
-  `/clear` and resume from it. Compaction rebuilds the context from a lossy summary and
-  throws the cache away.
+- **Handoff + `/clear`, never `/compact`.** When context feels heavy, run `agent-handoff`
+  to refresh `HANDOFF.md`, then `/clear` and resume from it. Compaction rebuilds the context
+  from a lossy summary and throws the cache away.
 - **Before a break longer than the cache TTL (about an hour), refresh `HANDOFF.md` and
   `/clear`.** A cold return re-writes the whole context at cache-write price.
 - **Every dispatch pins a tier; never inherit the session model, never the orchestrator's

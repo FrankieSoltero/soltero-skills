@@ -19,6 +19,17 @@ project adheres to Semantic Versioning.
   project's settings deny both `Write` and `Edit`, where HANDOFF.md cannot be written.
 - The hook has tests for the first time (`skills/agent-handoff/scripts/context-watch.test.mjs`).
 
+### Changed
+
+- **token-economy's setup no longer installs the `context-watch` hook.** With a true measure
+  of context, a reminder at 40% of a 1M window is never reached: the harness compacts first
+  (23 of 26 auto-compactions since 2026-12-03 fired between 365K and 395K tokens). The
+  `HOOK_SCRIPT`, `HOOK_ENTRY` and `HOOK_WINDOW` items are gone, `--window`, `--threshold` and
+  `--hook-source` are refused with the reason, and an entry left by an earlier setup is
+  reported as `LEGACY_HOOK` and never edited. The protocol block no longer mentions the
+  reminder, so a machine with the old block installed shows `PROTOCOL_BLOCK MISCALIBRATED`
+  until `--apply` is run again. The hook itself stays in `agent-handoff` as an opt-in.
+
 ## [1.1.0] - 2026-11-30
 
 A trim-and-update release: 52 skills → 39. It follows the audit in

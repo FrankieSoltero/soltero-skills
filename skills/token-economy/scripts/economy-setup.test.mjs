@@ -1,49 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync } from "node:fs";
-import { join, resolve, dirname } from "node:path";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
-import { run, parseArgs, windowForModel, upsertBlock, conflicts, protocolBlock, countMarkerLines, START, END } from "./economy-setup.mjs";
+import { run, parseArgs, upsertBlock, conflicts, protocolBlock, countMarkerLines, START, END } from "./economy-setup.mjs";
 import { makeFixture } from "./test-fixture.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const HOOK = resolve(HERE, "..", "..", "agent-handoff", "hooks", "context-watch.mjs");
-const base = (home, extra = {}) => ({ ...parseArgs([]), home, hookSource: HOOK, ...extra });
+const base = (home, extra = {}) => ({ ...parseArgs([]), home, ...extra });
 function seeded(variant) { const home = mkdtempSync(join(tmpdir(), "te-setup-")); makeFixture(home, { variant, force: true }); return home; }
 const settingsOf = (home) => JSON.parse(readFileSync(join(home, ".claude", "settings.json"), "utf8"));
 const mdOf = (home) => readFileSync(join(home, ".claude", "CLAUDE.md"), "utf8");
 
-test("windowForModel: 1M for current tiers and [1m] suffix, 200K only for the named legacy models", () => {
-  assert.equal(windowForModel("opus[1m]"), 1000000);
-  assert.equal(windowForModel("claude-haiku-4-5"), 200000);
-  assert.equal(windowForModel("claude-haiku-4-5-20251001"), 200000);
-  assert.equal(windowForModel("claude-opus-4-5"), 200000);
-  assert.equal(windowForModel("claude-haiku-5-5"), 1000000);
-  assert.equal(windowForModel("haiku"), 1000000);
-  assert.equal(windowForModel("claude-opus-5-5"), 1000000);
-  assert.equal(windowForModel(undefined), 1000000);
-});
+const statuses = (r) => Object.fromEntries(r.items.map((i) => [i.key, i.status]));
+const rawSettings = (home) => readFileSync(join(home, ".claude", "settings.json"), "utf8");
 
-test("check on a bare home reports the three blocking gaps and exit 1", () => {
+test("check on a bare home reports the protocol block as the one blocking gap, and no hook items", () => {
   const home = seeded("s1");
   const r = run(base(home));
-  const st = Object.fromEntries(r.items.map((i) => [i.key, i.status]));
-  assert.equal(st.HOOK_SCRIPT, "MISSING"); assert.equal(st.HOOK_ENTRY, "MISSING"); assert.equal(st.PROTOCOL_BLOCK, "MISSING");
-  assert.equal(st.EFFORT, "INFO"); assert.equal(r.exitCode, 1);
+  const st = statuses(r);
+  assert.equal(st.PROTOCOL_BLOCK, "MISSING");
+  assert.equal(st.EFFORT, "INFO");
+  assert.deepEqual(Object.keys(st).filter((k) => /HOOK/.test(k)), [], "setup neither expects nor reports a hook on a home that has none");
+  assert.equal(r.gaps, 1); assert.equal(r.exitCode, 1);
   assert.equal(r.changes.length, 0);
   rmSync(home, { recursive: true });
 });
 
-test("apply installs hook + calibrated entry + block with backups, then check is OK and a second apply changes nothing", () => {
+test("apply installs the block and the effort level with backups and no hook, then check is OK and a second apply changes nothing", () => {
   const home = seeded("s1");
   const r1 = run(base(home, { apply: true, effort: "high" }));
   assert.equal(r1.exitCode, 0);
-  assert.ok(existsSync(join(home, ".claude", "hooks", "context-watch.mjs")));
+  assert.equal(existsSync(join(home, ".claude", "hooks")), false, "no hook script is copied in");
   const s = settingsOf(home);
   assert.equal(s.effortLevel, "high");
-  assert.equal(s.hooks.UserPromptSubmit.length, 1);
-  assert.match(s.hooks.UserPromptSubmit[0].hooks[0].command, /HANDOFF_CONTEXT_WINDOW=1000000 HANDOFF_THRESHOLD_PCT=40 node .*context-watch\.mjs/);
+  assert.equal(s.hooks, undefined, "no hook entry is added");
   assert.equal(s.theme, "dark", "unrelated keys preserved");
   const md = mdOf(home);
   assert.equal(md.split(START).length - 1, 1);
@@ -56,23 +49,32 @@ test("apply installs hook + calibrated entry + block with backups, then check is
   const r3 = run(base(home, { apply: true, effort: "high" }));
   assert.equal(r3.changes.length, 0); assert.equal(r3.backups.length, 0);
   assert.equal(mdOf(home), before);
-  assert.equal(settingsOf(home).hooks.UserPromptSubmit.length, 1);
   rmSync(home, { recursive: true });
 });
 
-test("apply on a half-configured home fixes the dangling 200K entry, keeps every other key, and warns on the conflicting rule without editing it", () => {
-  const home = seeded("s2");
-  const r0 = run(base(home));
-  const st0 = Object.fromEntries(r0.items.map((i) => [i.key, i.status]));
-  assert.equal(st0.HOOK_WINDOW, "MISCALIBRATED"); assert.equal(st0.CONFLICTS, "WARN");
+test("apply without --effort does not write settings.json at all", () => {
+  const home = seeded("s1");
+  const before = rawSettings(home);
   const r = run(base(home, { apply: true }));
   assert.equal(r.exitCode, 0);
-  const s = settingsOf(home);
-  assert.equal(s.effortLevel, "xhigh", "effort untouched without --effort");
-  assert.deepEqual(s.permissions, { allow: ["Bash(npm test:*)"] });
-  assert.equal(Object.keys(s.enabledPlugins).length, 2);
-  assert.equal(s.hooks.UserPromptSubmit.length, 1);
-  assert.match(s.hooks.UserPromptSubmit[0].hooks[0].command, /HANDOFF_CONTEXT_WINDOW=1000000/);
+  assert.equal(rawSettings(home), before);
+  assert.equal(readdirSync(join(home, ".claude")).some((f) => f.startsWith("settings.json.bak-")), false);
+  rmSync(home, { recursive: true });
+});
+
+test("a context-watch entry from an earlier setup is reported, never blocking, and left exactly as found", () => {
+  const home = seeded("s2");
+  const before = rawSettings(home);
+  const r0 = run(base(home));
+  const legacy0 = r0.items.find((i) => i.key === "LEGACY_HOOK");
+  assert.equal(legacy0.status, "INFO"); assert.equal(legacy0.blocking, false);
+  assert.match(legacy0.detail, /UserPromptSubmit/); assert.match(legacy0.detail, /context-watch\.mjs/);
+  assert.match(legacy0.detail, /no longer/);
+  assert.equal(statuses(r0).CONFLICTS, "WARN");
+  const r = run(base(home, { apply: true }));
+  assert.equal(r.exitCode, 0);
+  assert.equal(rawSettings(home), before, "settings.json is byte-identical: the entry is the owner's to keep or remove");
+  assert.equal(r.items.find((i) => i.key === "LEGACY_HOOK").status, "INFO");
   const md = mdOf(home);
   assert.match(md, /Subagents should inherit the session model/);
   assert.match(md, /Never push to main/);
@@ -110,6 +112,12 @@ test("bad arguments exit 2 semantics", () => {
   assert.throws(() => run(base("/nonexistent-te-home")), /no \.claude directory/);
 });
 
+test("the retired hook flags are refused with the reason, not silently accepted", () => {
+  for (const flag of ["--window", "--threshold", "--hook-source"]) {
+    assert.throws(() => parseArgs([flag, "1"]), new RegExp(`${flag} .*no longer installs`));
+  }
+});
+
 test("protocolBlock extracts the real block, not the inline prose mention of the markers (GREEN s2 bug)", () => {
   const b = protocolBlock();
   assert.match(b, /^<!-- token-economy:start -->\n## Token economy/);
@@ -130,4 +138,32 @@ test("a CLAUDE.md that mentions the markers inline in prose still gets exactly o
   assert.equal(run(base(home)).exitCode, 0);
   assert.deepEqual(conflicts(md), []);
   rmSync(home, { recursive: true });
+});
+
+test("CLI through a symlinked path: check lists the real items, apply writes the block, second check exits 0", () => {
+  const home = seeded("s1");
+  const link = join(mkdtempSync(join(tmpdir(), "te-link-")), "scripts");
+  symlinkSync(HERE, link);
+  const cli = (...args) => spawnSync(process.execPath, [join(link, "economy-setup.mjs"), "--home", home, ...args], { encoding: "utf8" });
+  const check = cli();
+  assert.equal(check.status, 1, check.stderr);
+  assert.match(check.stdout, /^token-economy setup CHECK — home .*$/m);
+  assert.match(check.stdout, /MISSING\s+PROTOCOL_BLOCK/);
+  assert.doesNotMatch(check.stdout, /HOOK|window/i, "nothing about a hook or a window on a home that has none");
+  assert.match(check.stdout, /1 blocking item\(s\) not OK/);
+  const apply = cli("--apply");
+  assert.equal(apply.status, 0, apply.stderr);
+  assert.match(apply.stdout, /appended the protocol block/);
+  assert.ok(mdOf(home).includes(protocolBlock()), "the installed block is the one in references/protocol.md");
+  const again = cli();
+  assert.equal(again.status, 0);
+  assert.match(again.stdout, /all blocking items OK/);
+  const refused = cli("--window", "200000");
+  assert.equal(refused.status, 2);
+  assert.match(refused.stderr, /no longer installs/);
+  rmSync(home, { recursive: true });
+});
+
+test("the protocol block does not tell the model to wait for a hook reminder", () => {
+  assert.doesNotMatch(protocolBlock(), /context-watch|hook reminds/i);
 });

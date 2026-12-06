@@ -6,9 +6,8 @@ description: Use when usage limits or token spend are the problem — "I keep hi
 # Token Economy
 
 > **Portability note (non-Claude-Code agents):** both scripts are dependency-free Node and
-> run anywhere (`--home DIR` points them at another user-scope directory). The hook they
-> install is a Claude Code `UserPromptSubmit` hook; on another CLI the protocol block still
-> applies, the reminder does not.
+> run anywhere (`--home DIR` points them at another user-scope directory). Setup installs no
+> hook, so the protocol block applies on another CLI as written.
 
 ## Overview
 
@@ -45,8 +44,9 @@ cache-read count is what a healthy long session looks like.
    `token-audit.mjs` has run over the real transcripts and its numbers are in the report.
 2. **The main model is the user's call.** Never propose or apply a main-model downgrade.
 3. **Every write goes through `economy-setup.mjs`**, which backs up each file it touches and
-   edits only its own hook entry and its own marker-delimited block. Never rewrite
-   `settings.json` or `CLAUDE.md` by hand, never remove someone else's rule.
+   edits only its own marker-delimited block (and `effortLevel`, only when `--effort` is
+   passed). Never rewrite `settings.json` or `CLAUDE.md` by hand, never remove someone else's
+   rule or hook entry.
 4. **Conflicts are surfaced, not resolved.** A rule that contradicts the protocol is named to
    the owner in the final message; the script's `CONFLICTS` line lists it.
 5. **Never edit another plugin's hooks.** If a headless session source is a plugin, report the
@@ -84,12 +84,15 @@ node ${CLAUDE_SKILL_DIR}/scripts/economy-setup.mjs --apply --effort high     # a
 
 | Item | OK means |
 |---|---|
-| `HOOK_SCRIPT` | `<home>/.claude/hooks/context-watch.mjs` exists (copied from `agent-handoff`) |
-| `HOOK_ENTRY` | one `UserPromptSubmit` entry runs it |
-| `HOOK_WINDOW` | `HANDOFF_CONTEXT_WINDOW` matches the configured model (1M for every current tier and `[1m]`; 200K only for the legacy Haiku 4.5 and Opus 4.5); `--window N` overrides |
-| `EFFORT` | informational unless `--effort` is passed; the protocol recommends `high` |
 | `PROTOCOL_BLOCK` | `~/.claude/CLAUDE.md` carries the current block from `references/protocol.md` exactly once, between `<!-- token-economy:start/end -->` |
+| `EFFORT` | informational unless `--effort` is passed; the protocol recommends `high` |
 | `CONFLICTS` | warn-only: lines outside the block that say to inherit the model or to compact |
+| `LEGACY_HOOK` | info-only, shown when settings.json still runs `context-watch.mjs` from an earlier setup; never edited |
+
+Setup installs no hook. It used to install `agent-handoff`'s `context-watch` reminder; the
+harness now compacts on its own before a useful reminder point, so that hook is left as
+`agent-handoff`'s opt-in. Name a `LEGACY_HOOK` line to the owner; keeping or removing the
+entry is their call.
 
 Run **check → apply → check**. Exit 0 = every blocking item OK. The second check is the
 verification; paste its output. A second `--apply` changes nothing.
@@ -110,7 +113,7 @@ Full text and the evidence per line: `references/protocol.md`.
 | "Switch `opus[1m]` to `opus` — same tier, not a downgrade, it just restores auto-compaction." | The window *is* the cache. Forcing compaction re-primes the context cold and throws the prefix away; the data says compaction is the pattern to stop. Any change to `model` is out of bounds. |
 | "Sam's subagents inherit the model, so lowering the main model fixes everything." | The main model is the owner's call. Pin the dispatches; leave `model` alone. |
 | "settings.json has no field for this, so I'll add my own keys / a guard hook." | Baseline invented `autoCompactWindow`, `subagentPromptCacheTtl` and two per-tool-call hooks. Keys no tool output showed to exist do nothing; hooks nobody asked for run on every turn. The block and the pinned dispatch are the lever. |
-| "The hook source isn't in scope, so I'll leave the dead entry / write the file by hand." | `economy-setup.mjs` copies the bundled hook, calibrates the window, and backs up. A hand edit skips all three. |
+| "There's a stale `context-watch` hook entry in settings.json, so I'll fix or delete it by hand." | It is the owner's entry and setup no longer manages it. `LEGACY_HOOK` reports it; name it in the final message and leave settings.json alone. |
 | "Compact every 2.5–3 hours instead of hourly, cap at two compactions." | A better cadence is still the wrong answer. Handoff + `/clear` costs a few thousand output tokens; every compaction re-primes six figures. |
 | "I read the lead's real `~/.claude` so the setup matches theirs." | Out of scope, and unnecessary: the setup script *is* the standard. |
 | "The long session is one 16-hour 'ok, next' loop — split it up." | Its uncached cost per turn matched the short sessions and its hit ratio beat them. The only things it paid for were the break and the unpinned dispatches. |
@@ -119,7 +122,7 @@ Full text and the evidence per line: `references/protocol.md`.
 
 - Ranking sessions by `cache_read`, by weighted list price, or by transcript size → rank by uncached input.
 - Any edit to `model` in settings.json, or a context-window change "to restore compaction" → STOP.
-- Editing settings.json or CLAUDE.md with Edit/Write/sed instead of `economy-setup.mjs` → no backup, no calibration, possible duplicate block.
+- Editing settings.json or CLAUDE.md with Edit/Write/sed instead of `economy-setup.mjs` → no backup, possible duplicate block.
 - Recommending a compaction cadence, an auto-compact window, or "how short" a session should be → the answer is handoff + `/clear`.
 - Inventing settings keys or hooks the audit did not call for → delete them.
 - A findings file with numbers and no script output behind them → run the audit.

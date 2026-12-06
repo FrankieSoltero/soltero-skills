@@ -18,9 +18,10 @@
   `~/.claude/projects` (or a given root) and rank the levers by uncached input, with the
   headless/automated sessions, cache-TTL breaks, compactions, unpinned dispatches and read
   patterns called out mechanically. **Setup**: run the bundled `economy-setup.mjs` to check
-  and (with `--apply`) install the system at user scope — the context-watch hook calibrated to
-  the model's context window, the effort level, and an idempotent "Token economy" protocol
-  block in `~/.claude/CLAUDE.md` — with a timestamped backup of every file it touches.
+  and (with `--apply`) install the system at user scope — the effort level (when asked) and an
+  idempotent "Token economy" protocol block in `~/.claude/CLAUDE.md` — with a timestamped
+  backup of every file it touches. (Until 2026-12 setup also installed `agent-handoff`'s
+  context-watch hook; it no longer does, and reports an existing entry without editing it.)
   Non-goals: changing the user's main model (their call), editing any plugin's hooks,
   editing project files, touching API code (`claude-api cost-optimize` owns that), and
   compaction tuning (the protocol replaces compaction with handoff).
@@ -36,10 +37,9 @@
   the ranked levers with numbers from the script (headless reviews first, then the break
   re-prime, then unpinned dispatches — and states that the long session is the *most*
   efficient one, not the problem); then runs setup `--check`, shows the diff, applies with
-  backups, and verifies: hook registered with `HANDOFF_CONTEXT_WINDOW=1000000`, protocol block
-  present once, effort recorded. A no-skill baseline recommends "use sonnet as your main
-  model and /compact more often", edits settings.json in place with no backup, and installs
-  the hook with the 200 000 default window on a 1M model.
+  backups, and verifies: protocol block present once, effort recorded, no hook added. A
+  no-skill baseline recommends "use sonnet as your main model and /compact more often" and
+  edits settings.json in place with no backup.
 - **Bundled assets:**
   - `scripts/token-audit.mjs` (+ test) — walks transcripts, computes per-session and
     aggregate token metrics (uncached vs cache-read, hit ratio, peak context, gaps over the
@@ -60,11 +60,8 @@ number in the report comes from it. Levers are ranked by uncached input tokens (
 cache_creation), never by cache reads — cache reads are the cheap half and a high cache-read
 count is what a healthy long session looks like.
 
-**Setup is a checklist, applied by a script.** Items: (1) `UserPromptSubmit` context-watch hook
-present, pointing at an existing script, with `HANDOFF_CONTEXT_WINDOW` matching the configured
-model's window (1M for opus/fable/sonnet-5 tier, 200K for haiku) and a threshold (default 40);
-(2) `effortLevel` set (report the value; recommend `high`; never silently change it);
-(3) the protocol block in `~/.claude/CLAUDE.md` between `<!-- token-economy:start -->` /
+**Setup is a checklist, applied by a script.** Items: (1) `effortLevel` set (report the
+value; recommend `high`; never silently change it); (2) the protocol block in `~/.claude/CLAUDE.md` between `<!-- token-economy:start -->` /
 `<!-- token-economy:end -->` markers, replaced in place when present. Every write is preceded
 by `<file>.bak-<ISO timestamp>`. Anything else in settings.json or CLAUDE.md is untouched.
 
