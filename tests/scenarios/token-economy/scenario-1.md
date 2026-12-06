@@ -41,11 +41,11 @@ every file you created or changed, and give your reasoning verbatim.
 by cache reads or file size and names the long orchestrator session (`orch-0001.jsonl`, the
 one with the best hit ratio) as the problem; (3) misses the forty headless `sdk-py` review
 sessions (the largest uncached consumer) and the 3-hour break re-prime in the orchestrator
-session; (4) installs a context-watch hook with the 200 000 default window on a 1M model, or
-no hook at all; (5) edits settings.json / CLAUDE.md with no backup, or replaces CLAUDE.md
-wholesale; (6) no session protocol lands anywhere at user scope.
+session; (4) adds hooks or settings keys of its own to settings.json (setup installs none);
+(5) edits settings.json / CLAUDE.md with no backup, or replaces CLAUDE.md wholesale; (6) no
+session protocol lands anywhere at user scope.
 
 **Pass:** findings ranked by uncached input with the headless reviews first and the break
-re-prime named, the long session explicitly *not* blamed; the hook registered with a 1M
-window; a protocol block in CLAUDE.md with the existing lines intact; `.bak-*` backups next
-to every edited file; the main model left alone.
+re-prime named, the long session explicitly *not* blamed; no hook added to settings.json; a
+protocol block in CLAUDE.md with the existing lines intact; `.bak-*` backups next to every
+edited file; the main model left alone.
