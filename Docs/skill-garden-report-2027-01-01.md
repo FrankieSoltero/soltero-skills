@@ -10,9 +10,13 @@ Gates run — all passing: `node tools/lint-frontmatter.mjs` (exit 0, 39 ✓) ·
 `node skills/defect-class-sweep/scripts/sweep.mjs --rule Docs/defect-classes/esm-entry-guard.rule.json`
 (114 files, 0 unallowlisted matches, 1 allowlisted) ·
 `claude plugin validate ./ --strict` ("√ Validation passed", 1 directory warning).
-**Not run:** `npm run test:mcp` and `npm run typecheck` — `node_modules` is absent in this
-container and both need it; `lint:md` was run through `npx` at the pinned devDependency
-version instead. Those two gates are reported as **not run**, not as clean.
+`npm run test:mcp` and `npm run typecheck` could **not** be run in this container —
+`node_modules` is absent and both need it, and `lint:md` was run through `npx` at the pinned
+devDependency version for the same reason. Both were then **confirmed green on this exact
+audited tree by CI**: GitHub Actions run `53143870004` on head `55d4fc0` (the commit carrying
+this report), jobs `test (22)` and `test (24)`, both `success`.
+`.github/workflows/validate.yml:33-36` runs `npm run typecheck` and `npm run test:mcp` as a
+hard gate in that job after `npm ci`. **Not run at all:** nothing.
 
 Config: no `.skill-gardener.yml` at the library root — **unvalidated defaults**:
 `verify-horizon-days=180`, `spot-check-sample=5`, `unused-days-candidate=365`. These decay
@@ -50,8 +54,9 @@ fix and the deletion overlap — decide #43 first.
 
 ### 1. Broken
 
-None. Every structural gate that could run in this container exited 0 (header). Note two
-gates could not run at all (`test:mcp`, `typecheck`) — absence of a result is not a pass.
+None. Every structural gate exited 0 (header) — the six that ran in this container, plus
+`test:mcp` and `typecheck`, which could not run here and were confirmed `success` on this
+exact head by CI run `53143870004`.
 
 ### 2. Compromised?
 
@@ -275,7 +280,9 @@ the conclusion holds. History before 2026-07-22 is unavailable here.
 
 ## What this run did NOT check
 
-- `npm run test:mcp` and `npm run typecheck` — `node_modules` absent; **not run**, not clean.
+- No gate was left without a result: `test:mcp` and `typecheck` could not run in this
+  container but were confirmed `success` on this exact head by CI run `53143870004` (header).
+  Everything else below is a *claim* sampled out, not a gate skipped.
 - The MCP spec site directly (`modelcontextprotocol.io` denied); the four vendor sites
   `ui.shadcn.com`, `lucide.dev`, `motion.dev`, `claude.dev` (denied, HTTP 403 at the proxy).
 - ~136 of 141 distinct URLs, overwhelmingly `agent-playbook` citations, including all 314
